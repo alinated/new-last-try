@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Waste Zero-Point Planner</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-image:
+        linear-gradient(135deg, rgba(102, 126, 234, 0.75) 0%, rgba(118, 75, 162, 0.75) 100%),
+        url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1200&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.1em;
+      opacity: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 8px 16px;
+      border-radius: 20px;
+      color: white;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .input-panel {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .input-section {
+      margin-bottom: 25px;
+    }
+
+    .input-section h2 {
+      color: #333;
+      font-size: 1.3em;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-section h2::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: #667eea;
+      border-radius: 2px;
+      margin-right: 10px;
+    }
+
+    .ingredient-input {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .voice-btn {
+      padding: 10px 12px;
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.1em;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      position: relative;
+    }
+
+    .voice-btn:hover {
+      background: #ee5a52;
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+
+    .voice-btn.listening {
+      background: #ff4757;
+      animation: pulse 0.8s infinite;
+    }
+
+    .voice-btn.listening::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 2px solid #ff6b6b;
+      border-radius: 6px;
+      animation: ripple 1s infinite;
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7);
+      }
+
+      50% {
+        box-shadow: 0 0 0 10px rgba(255, 71, 87, 0);
+      }
+    }
+
+    .voice-status {
+      font-size: 0.85em;
+      color: #ff6b6b;
+      margin-top: 5px;
+      display: none;
+      padding: 8px;
+      background: rgba(255, 107, 107, 0.1);
+      border-radius: 4px;
+      border-left: 3px solid #ff6b6b;
+    }
+
+    .voice-status.active {
+      display: block;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ingredient-input input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.95em;
+      transition: border-color 0.3s;
+    }
+
+    .ingredient-input input[type="number"] {
+      flex: 0.5;
+    }
+
+    .ingredient-input select {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.95em;
+      background: white;
+      cursor: pointer;
+      transition: border-color 0.3s;
+    }
+
+    .ingredient-input select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .ingredient-input input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .ingredient-input button {
+      padding: 10px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    .ingredient-input button:hover {
+      background: #5568d3;
+    }
+
+    .ingredient-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ingredient-tag {
+      background: #f0f4ff;
+      border: 1px solid #667eea;
+      color: #667eea;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ingredient-tag .name {
+      font-weight: 500;
+    }
+
+    .ingredient-tag .qty {
+      background: #667eea;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 0.8em;
+      font-weight: 600;
+    }
+
+    .ingredient-tag button {
+      background: none;
+      border: none;
+      color: #667eea;
+      cursor: pointer;
+      font-size: 1.2em;
+      padding: 0;
+      line-height: 1;
+      margin-left: 4px;
+    }
+
+    .generate-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .generate-btn:active {
+      transform: translateY(0);
+    }
+
+    .generate-btn.loading {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .results-section {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      display: none;
+    }
+
+    .results-section.active {
+      display: block;
+    }
+
+    .results-section h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.5em;
+    }
+
+    .impact-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .metric-card {
+      background: #f8f9ff;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+      text-align: center;
+    }
+
+    .metric-card .value {
+      font-size: 2em;
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .metric-card .label {
+      font-size: 0.9em;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .day-plan {
+      margin-bottom: 25px;
+    }
+
+    .day-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px;
+      border-radius: 8px 8px 0 0;
+      font-weight: 700;
+      font-size: 1.1em;
+    }
+
+    .meal-card {
+      background: #f8f9ff;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border-left: 4px solid #667eea;
+    }
+
+    .ai-insight {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      border-left: 4px solid #667eea;
+      font-size: 0.9em;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .ai-insight::before {
+      content: '🤖 AI Insight: ';
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .meal-name {
+      font-weight: 700;
+      font-size: 1.1em;
+      color: #333;
+    }
+
+    .meal-type {
+      background: #667eea;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+
+    .meal-details {
+      display: flex;
+      gap: 20px;
+      font-size: 0.9em;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .meal-details span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .expiring-saved {
+      background: #fff3cd;
+      color: #856404;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    .calories-badge {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    .nutrition-breakdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px;
+      background: white;
+      border-radius: 4px;
+    }
+
+    .nutrition-item {
+      text-align: center;
+      padding: 8px;
+      background: #f0f0f0;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    .nutrition-item .value {
+      font-weight: 700;
+      color: #333;
+    }
+
+    /* IMPACT DASHBOARD STYLES */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .dashboard-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e1e4e8;
+      transition: transform 0.2s;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .dashboard-icon {
+      font-size: 2em;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .dashboard-value {
+      font-size: 1.8em;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 5px;
+    }
+
+    .dashboard-label {
+      color: #6c757d;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    .badges-section {
+      background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      border: 2px dashed #667eea;
+      text-align: center;
+    }
+
+    .badges-container {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .badge {
+      background: white;
+      padding: 10px 15px;
+      border-radius: 50px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #555;
+      border: 1px solid #eee;
+    }
+
+    .badge.earned {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border-color: #a5d6a7;
+    }
+
+
+    .nutrition-item .label {
+      color: #666;
+      font-size: 0.8em;
+      margin-top: 4px;
+    }
+
+    .ingredients-list {
+      background: white;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: #666;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .ingredients-list ul {
+      margin-left: 20px;
+    }
+
+    .ingredients-list li {
+      margin: 3px 0;
+    }
+
+    .shopping-list {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 2px solid #eee;
+    }
+
+    .shopping-list h3 {
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .ai-recommendations {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      border-left: 4px solid #667eea;
+    }
+
+    .ai-recommendations h3 {
+      color: #667eea;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-recommendations h3::before {
+      content: '🤖';
+      font-size: 1.3em;
+    }
+
+    .ai-tips {
+      list-style: none;
+      padding: 0;
+    }
+
+    .ai-tips li {
+      padding: 8px 0;
+      color: #555;
+      line-height: 1.5;
+      border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .ai-tips li:last-child {
+      border-bottom: none;
+    }
+
+    .ai-tips li::before {
+      content: '✓ ';
+      color: #667eea;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .shopping-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .shopping-item {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.95em;
+      color: #856404;
+    }
+
+    .error {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .error.active {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 1.8em;
+      }
+
+      .impact-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .shopping-items {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>🍽️ Food Waste Zero-Point Planner</h1>
+      <p>AI-powered meal planning to save money and the planet</p>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showRecipesBrowser()">📖 Browse Recipes</button>
+        <button class="nav-btn" onclick="showNgoDashboard()">🤝 Find Food Banks</button>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="input-panel">
+        <div class="input-section">
+          <h2>Expiring Ingredients</h2>
+          <p style="color: #666; margin-bottom: 15px; font-size: 0.9em;">Enter items that are expiring soon (priority)
+          </p>
+          <div class="ingredient-input">
+            <input type="text" id="priorityInput" placeholder="e.g., tomato, spinach..." />
+            <input type="number" id="priorityQty" placeholder="Qty" min="1" value="1" />
+            <select id="priorityUnit">
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="ml">ml</option>
+              <option value="L">L</option>
+              <option value="pcs">pcs</option>
+              <option value="cups">cups</option>
+              <option value="tbsp">tbsp</option>
+              <option value="tsp">tsp</option>
+            </select>
+            <button onclick="addPriorityIngredient()">Add</button>
+            <button class="voice-btn" onclick="startVoiceInputPriority()"
+              title="Click to speak expiring ingredients">🎤</button>
+          </div>
+          <div class="voice-status" id="priorityVoiceStatus"></div>
+          <div class="ingredient-list" id="priorityList"></div>
+        </div>
+
+        <div class="input-section">
+          <h2>Pantry Stock</h2>
+          <p style="color: #666; margin-bottom: 15px; font-size: 0.9em;">Items you already have at home</p>
+          <div class="ingredient-input">
+            <input type="text" id="pantryInput" placeholder="e.g., rice, olive oil..." />
+            <input type="number" id="pantryQty" placeholder="Qty" min="1" value="1" />
+            <select id="pantryUnit">
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="ml">ml</option>
+              <option value="L">L</option>
+              <option value="pcs">pcs</option>
+              <option value="cups">cups</option>
+              <option value="tbsp">tbsp</option>
+              <option value="tsp">tsp</option>
+            </select>
+            <button onclick="addPantryIngredient()">Add</button>
+            <button class="voice-btn" onclick="startVoiceInputPantry()" title="Click to speak pantry items">🎤</button>
+          </div>
+          <div class="voice-status" id="pantryVoiceStatus"></div>
+          <div class="ingredient-list" id="pantryList"></div>
+        </div>
+
+        <button class="generate-btn" onclick="generateMealPlan()">
+          Generate 2-Day Meal Plan
+        </button>
+
+        <!-- Vision Food Detection Feature -->
+        <div class="vision-section" id="visionSection">
+          <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333; text-align: center;">📸 Or Scan Your Food</h3>
+          <p style="text-align: center; color: #666; margin-bottom: 15px; font-size: 0.9em;">Use your camera or upload
+            an image to detect fresh ingredients</p>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+            <button class="camera-btn" onclick="startCamera()" style="
+                padding: 12px 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 1em;
+                transition: all 0.3s;
+              ">📷 Open Camera</button>
+
+            <button class="upload-btn" onclick="document.getElementById('imageInput').click()" style="
+                padding: 12px 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 1em;
+                transition: all 0.3s;
+              ">📁 Upload Image</button>
+
+            <input type="file" id="imageInput" accept="image/*" style="display: none;"
+              onchange="handleImageSelect(event)">
+          </div>
+
+          <!-- Camera Preview -->
+          <div id="cameraPreview" style="display: none; margin-bottom: 15px;">
+            <video id="cameraFeed"
+              style="width: 100%; max-width: 400px; margin: 0 auto; display: block; border-radius: 8px; background: #000;"></video>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+              <button onclick="captureImage()" style="
+                  padding: 10px 15px;
+                  background: #28a745;
+                  color: white;
+                  border: none;
+                  border-radius: 6px;
+                  cursor: pointer;
+                  font-weight: 600;
+                ">✓ Capture</button>
+              <button onclick="closeCamera()" style="
+                  padding: 10px 15px;
+                  background: #dc3545;
+                  color: white;
+                  border: none;
+                  border-radius: 6px;
+                  cursor: pointer;
+                  font-weight: 600;
+                ">✕ Cancel</button>
+            </div>
+          </div>
+
+          <!-- Image Preview -->
+          <div id="imagePreview" style="display: none; margin-bottom: 15px; text-align: center;">
+            <img id="previewImage" style="max-width: 100%; max-height: 300px; border-radius: 8px; margin-bottom: 10px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <button onclick="analyzeImage()" style="
+                  padding: 10px 15px;
+                  background: #28a745;
+                  color: white;
+                  border: none;
+                  border-radius: 6px;
+                  cursor: pointer;
+                  font-weight: 600;
+                ">🔍 Analyze Image</button>
+              <button onclick="resetVision()" style="
+                  padding: 10px 15px;
+                  background: #dc3545;
+                  color: white;
+                  border: none;
+                  border-radius: 6px;
+                  cursor: pointer;
+                  font-weight: 600;
+                ">✕ Clear</button>
+            </div>
+          </div>
+
+          <!-- Vision Status -->
+          <div id="visionStatus" style="
+              display: none;
+              padding: 12px;
+              margin-bottom: 15px;
+              border-radius: 6px;
+              background: #e3f2fd;
+              border-left: 4px solid #2196f3;
+              color: #1565c0;
+              font-size: 0.95em;
+            "></div>
+
+          <!-- Vision Results -->
+          <div id="visionResults" style="display: none; margin-bottom: 15px;">
+            <h4 style="color: #333; margin-bottom: 10px;">🥬 Detected Items:</h4>
+            <div id="detectedItemsList" style="
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 10px;
+              "></div>
+            <button onclick="addDetectedToExpiring()" style="
+                width: 100%;
+                margin-top: 10px;
+                padding: 10px;
+                background: #28a745;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 600;
+              ">➕ Add to Expiring Ingredients</button>
+          </div>
+        </div>
+
+        <div class="error" id="errorMessage"></div>
+      </div>
+
+      <!-- Recipe Browser Section -->
+      <div class="recipes-section" style="display: none; margin-top: 40px;">
+        <h2 style="color: white; text-align: center; margin-bottom: 30px; font-size: 2em;">🍳 Browse All Recipes</h2>
+
+        <!-- Filters -->
+        <div class="recipe-filters" style="
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            backdrop-filter: blur(10px);
+          ">
+          <select id="cuisineFilter" style="
+              padding: 10px;
+              border: none;
+              border-radius: 6px;
+              background: white;
+              color: #333;
+              font-weight: 600;
+            ">
+            <option value="">All Cuisines</option>
+            <option value="Italian">Italian</option>
+            <option value="Indian">Indian</option>
+            <option value="Asian">Asian</option>
+            <option value="Mediterranean">Mediterranean</option>
+            <option value="Mexican">Mexican</option>
+          </select>
+
+          <select id="difficultyFilter" style="
+              padding: 10px;
+              border: none;
+              border-radius: 6px;
+              background: white;
+              color: #333;
+              font-weight: 600;
+            ">
+            <option value="">All Levels</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+
+          <input type="number" id="timeFilter" placeholder="Max minutes" style="
+              padding: 10px;
+              border: none;
+              border-radius: 6px;
+              background: white;
+              color: #333;
+            ">
+
+          <button onclick="filterRecipes()" style="
+              padding: 10px 20px;
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: white;
+              border: none;
+              border-radius: 6px;
+              font-weight: 600;
+              cursor: pointer;
+            ">🔍 Filter</button>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div id="recipesGrid" style="
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+          "></div>
+      </div>
+
+      <!-- Recipe Detail Modal -->
+      <div id="recipeModal" style="
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0,0,0,0.7);
+          z-index: 1000;
+          overflow-y: auto;
+        ">
+        <div style="
+            background: white;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+          " id="recipeModalContent">
+          <!-- Content loaded by JavaScript -->
+        </div>
+        <button onclick="closeRecipeModal()" style="
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+          ">✕</button>
+      </div>
+
+      <!-- Browse Recipes Button -->
+      <button onclick="showRecipesBrowser()" style="
+          display: block;
+          margin: 30px auto;
+          padding: 15px 40px;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-size: 1.1em;
+          font-weight: 600;
+          cursor: pointer;
+        ">📖 Browse All Recipes</button>
+
+      <div id="resultsPlaceholder" style="
+          background: white;
+          padding: 30px;
+          border-radius: 12px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+          text-align: center;
+          color: #999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 300px;
+        ">
+        <p>Generate a meal plan to see results →</p>
+      </div>
+    </div>
+
+    <div class="results-section" id="resultsSection"></div>
+  </div>
+
+  <script>
+    let priorityIngredients = [];
+    let pantryStock = [];
+    const API_BASE_URL = 'http://localhost:5000/api';
+
+    // Initialize Speech Recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    let currentVoiceMode = null;
+    let isListening = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+      recognition.maxAlternatives = 3;
+    }
+
+    function startVoiceInputPriority() {
+      if (!SpeechRecognition) {
+        alert('❌ Voice recognition not supported in your browser (Chrome, Edge, Safari recommended)');
+        return;
+      }
+      currentVoiceMode = 'priority';
+      startVoiceInput('priorityVoiceStatus', 'priority');
+    }
+
+    function startVoiceInputPantry() {
+      if (!SpeechRecognition) {
+        alert('❌ Voice recognition not supported in your browser (Chrome, Edge, Safari recommended)');
+        return;
+      }
+      currentVoiceMode = 'pantry';
+      startVoiceInput('pantryVoiceStatus', 'pantry');
+    }
+
+    function startVoiceInput(statusElementId, mode) {
+      if (isListening) {
+        stopVoiceInput();
+        return;
+      }
+
+      const statusEl = document.getElementById(statusElementId);
+      const button = event.target;
+
+      isListening = true;
+      button.classList.add('listening');
+      statusEl.classList.add('active');
+      statusEl.textContent = '🎤 Listening... Say ingredients (e.g., "tomato 2 kg, spinach 500 g")';
+
+      let finalTranscript = '';
+      let interimTranscript = '';
+
+      recognition.onstart = () => {
+        finalTranscript = '';
+        interimTranscript = '';
+      };
+
+      recognition.onresult = (event) => {
+        interimTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i].transcript;
+          const confidence = event.results[i].confidence;
+
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + ' ';
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        const allText = finalTranscript + interimTranscript;
+        const confidence = Math.round((recognition.results?.[recognition.results.length - 1]?.confidence || 0) * 100);
+        statusEl.textContent = `🎤 Heard: ${allText} ${confidence > 0 ? '(' + confidence + '% confident)' : ''}`;
+      };
+
+      recognition.onerror = (event) => {
+        const errorMessages = {
+          'no-speech': '❌ No speech detected. Please try again.',
+          'network': '❌ Network error. Check your connection.',
+          'audio-capture': '❌ Microphone not accessible. Check permissions.',
+          'not-allowed': '❌ Microphone permission denied.',
+          'bad-grammar': '❌ Speech recognition error.',
+          'service-not-allowed': '❌ Speech service not allowed.'
+        };
+        statusEl.textContent = errorMessages[event.error] || `❌ Error: ${event.error}`;
+        button.classList.remove('listening');
+        isListening = false;
+      };
+
+      recognition.onend = () => {
+        button.classList.remove('listening');
+        isListening = false;
+
+        if (finalTranscript.trim()) {
+          processVoiceInput(finalTranscript, mode, statusEl, button);
+        } else {
+          statusEl.textContent = '❌ No speech detected. Try speaking clearly.';
+          setTimeout(() => {
+            statusEl.classList.remove('active');
+          }, 3000);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (error) {
+        statusEl.textContent = '❌ Microphone error. Check permissions.';
+        button.classList.remove('listening');
+        isListening = false;
+      }
+    }
+
+    function stopVoiceInput() {
+      if (isListening && recognition) {
+        recognition.stop();
+        isListening = false;
+      }
+    }
+
+    function parseVoiceInput(text) {
+      // Parse formats like "tomato 2 kg" or "spinach 500g" or just "tomato"
+      const items = [];
+      const parts = text.split(/[,;]/); // Split by comma or semicolon
+
+      parts.forEach(part => {
+        part = part.trim();
+        if (!part) return;
+
+        // Try to extract: ingredient name, quantity, and unit
+        const match = part.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(kg|g|ml|l|liter|cup|pcs|piece|tbsp|tsp)?/i);
+
+        if (match) {
+          let name = match[1].trim();
+          let quantity = parseFloat(match[2]);
+          let unit = (match[3] || 'kg').toLowerCase();
+
+          // Normalize units
+          if (unit === 'l' || unit === 'liter') unit = 'L';
+          if (unit === 'piece') unit = 'pcs';
+
+          items.push({ name, quantity, unit });
+        } else {
+          // No quantity found, use default
+          items.push({ name: part, quantity: 1, unit: 'kg' });
+        }
+      });
+
+      return items;
+    }
+
+    function processVoiceInput(transcript, mode, statusEl, button) {
+      const items = parseVoiceInput(transcript);
+
+      if (items.length === 0) {
+        statusEl.textContent = '❌ Could not parse ingredients. Try again with clearer speech.';
+        setTimeout(() => {
+          statusEl.classList.remove('active');
+        }, 3000);
+        return;
+      }
+
+      let addedCount = 0;
+      let duplicateCount = 0;
+
+      if (mode === 'priority') {
+        items.forEach(item => {
+          const exists = priorityIngredients.find(i => i.name.toLowerCase() === item.name.toLowerCase());
+          if (!exists) {
+            priorityIngredients.push(item);
+            addedCount++;
+          } else {
+            duplicateCount++;
+          }
+        });
+        renderPriorityList();
+      } else if (mode === 'pantry') {
+        items.forEach(item => {
+          const exists = pantryStock.find(i => i.name.toLowerCase() === item.name.toLowerCase());
+          if (!exists) {
+            pantryStock.push(item);
+            addedCount++;
+          } else {
+            duplicateCount++;
+          }
+        });
+        renderPantryList();
+      }
+
+      let message = `✅ Added ${addedCount} item(s)`;
+      if (duplicateCount > 0) {
+        message += ` (${duplicateCount} already exists)`;
+      }
+      statusEl.textContent = message;
+
+      setTimeout(() => {
+        statusEl.classList.remove('active');
+      }, 3000);
+    }
+
+    function addPriorityIngredient() {
+      const input = document.getElementById('priorityInput');
+      const qtyInput = document.getElementById('priorityQty');
+      const unitInput = document.getElementById('priorityUnit');
+      const value = input.value.trim();
+      const qty = parseInt(qtyInput.value) || 1;
+      const unit = unitInput.value;
+
+      if (value) {
+        const item = { name: value, quantity: qty, unit: unit };
+        const exists = priorityIngredients.find(i => i.name.toLowerCase() === value.toLowerCase());
+
+        if (!exists) {
+          priorityIngredients.push(item);
+          input.value = '';
+          qtyInput.value = '1';
+          unitInput.value = 'kg';
+          renderPriorityList();
+        }
+      }
+    }
+
+    function addPantryIngredient() {
+      const input = document.getElementById('pantryInput');
+      const qtyInput = document.getElementById('pantryQty');
+      const unitInput = document.getElementById('pantryUnit');
+      const value = input.value.trim();
+      const qty = parseInt(qtyInput.value) || 1;
+      const unit = unitInput.value;
+
+      if (value) {
+        const item = { name: value, quantity: qty, unit: unit };
+        const exists = pantryStock.find(i => i.name.toLowerCase() === value.toLowerCase());
+
+        if (!exists) {
+          pantryStock.push(item);
+          input.value = '';
+          qtyInput.value = '1';
+          unitInput.value = 'kg';
+          renderPantryList();
+        }
+      }
+    }
+
+    function removePriorityIngredient(index) {
+      priorityIngredients.splice(index, 1);
+      renderPriorityList();
+    }
+
+    function removePantryIngredient(index) {
+      pantryStock.splice(index, 1);
+      renderPantryList();
+    }
+
+    function renderPriorityList() {
+      const list = document.getElementById('priorityList');
+      list.innerHTML = priorityIngredients.map((ing, i) => `
+          <div class="ingredient-tag">
+            <span class="name">${ing.name}</span>
+            <span class="qty">${ing.quantity}${ing.unit}</span>
+            <button onclick="removePriorityIngredient(${i})">×</button>
+          </div>
+        `).join('');
+    }
+
+    function renderPantryList() {
+      const list = document.getElementById('pantryList');
+      list.innerHTML = pantryStock.map((ing, i) => `
+          <div class="ingredient-tag">
+            <span class="name">${ing.name}</span>
+            <span class="qty">${ing.quantity}${ing.unit}</span>
+            <button onclick="removePantryIngredient(${i})">×</button>
+          </div>
+        `).join('');
+    }
+
+    async function generateMealPlan() {
+      const errorDiv = document.getElementById('errorMessage');
+      errorDiv.classList.remove('active');
+
+      if (priorityIngredients.length === 0) {
+        errorDiv.textContent = '⚠️ Please add at least one expiring ingredient';
+        errorDiv.classList.add('active');
+        return;
+      }
+
+      const btn = event.target;
+      btn.classList.add('loading');
+      btn.textContent = 'Generating...';
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/generate-meal-plan`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            priorityIngredients,
+            pantryStock
+          })
+        });
+
+        if (!response.ok) throw new Error('Failed to generate meal plan');
+        const data = await response.json();
+
+        // Enhance meal plan with AI insights
+        const enhancedMealPlan = await enhanceMealPlanWithAI(data.mealPlan);
+
+        displayResults(enhancedMealPlan, data.impact, data.shoppingList);
+      } catch (error) {
+        errorDiv.textContent = '❌ Error: ' + error.message;
+        errorDiv.classList.add('active');
+      } finally {
+        btn.classList.remove('loading');
+        btn.textContent = 'Generate 2-Day Meal Plan';
+      }
+    }
+
+    async function enhanceMealPlanWithAI(mealPlan) {
+      // Enhance each meal with AI insights
+      const enhanceMeal = async (meal) => {
+        try {
+          const response = await fetch(`${API_BASE_URL}/ai/meal-insight`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mealName: meal.name,
+              ingredients: meal.ingredients.map(i => i.name),
+              expiringItems: priorityIngredients.map(i => i.name),
+              pantryItems: pantryStock.map(i => i.name)
+            })
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            meal.aiInsight = data.insight;
+          }
+        } catch (error) {
+          console.log('AI enhancement skipped:', error.message);
+        }
+        return meal;
+      };
+
+      // Enhance all meals
+      const day1Enhanced = {
+        ...mealPlan.day1,
+        meals: await Promise.all(mealPlan.day1.meals.map(m => enhanceMeal({ ...m })))
+      };
+
+      const day2Enhanced = {
+        ...mealPlan.day2,
+        meals: await Promise.all(mealPlan.day2.meals.map(m => enhanceMeal({ ...m })))
+      };
+
+      return { day1: day1Enhanced, day2: day2Enhanced };
+    }
+
+    function displayResults(mealPlan, impact, shoppingList) {
+      const placeholder = document.getElementById('resultsPlaceholder');
+      const resultsDiv = document.getElementById('resultsSection');
+
+      placeholder.style.display = 'none';
+      resultsDiv.classList.add('active');
+
+      // Calculate new metrics
+      const day1Calories = mealPlan.day1.meals.reduce((t, m) => t + (m.calories?.totalCalories || 0), 0);
+      const day2Calories = mealPlan.day2.meals.reduce((t, m) => t + (m.calories?.totalCalories || 0), 0);
+
+      // Estimated math: 1 expired item ~ $2.50 saved | 1kg waste ~ 2.5kg CO2
+      const moneySavedUSD = (impact.totalExpiringItemsSaved * 2.5).toFixed(2);
+      const moneySavedINR = (moneySavedUSD * 83.5).toFixed(0); // Approx rate
+      const co2Reduced = (impact.totalExpiringItemsSaved * 0.5).toFixed(1); // Rough calc
+
+      // Badges Logic
+      const badges = [
+        { name: 'Waste Warrior', icon: '🛡️', condition: impact.totalExpiringItemsSaved >= 1 },
+        { name: 'Super Saver', icon: '💰', condition: moneySavedUSD > 5 },
+        { name: 'Planet Hero', icon: '🌍', condition: co2Reduced > 1 }
+      ];
+
+      const aiRecommendations = generateAIRecommendations(mealPlan, impact);
+
+      let html = `
+          <h2 style="text-align: center; margin-bottom: 30px;">✨ Your Impact Dashboard</h2>
+          
+          <div class="dashboard-grid">
+            <div class="dashboard-card">
+              <span class="dashboard-icon">💚</span>
+              <div class="dashboard-value">${impact.totalExpiringItemsSaved}</div>
+              <div class="dashboard-label">Items Saved</div>
+            </div>
+            <div class="dashboard-card">
+              <span class="dashboard-icon">💰</span>
+              <div class="dashboard-value">$${moneySavedUSD} / ₹${moneySavedINR}</div>
+              <div class="dashboard-label">Est. Money Saved</div>
+            </div>
+            <div class="dashboard-card">
+              <span class="dashboard-icon">📉</span>
+              <div class="dashboard-value">${impact.wasteReductionEfficiency}</div>
+              <div class="dashboard-label">Waste Reduction</div>
+            </div>
+            <div class="dashboard-card">
+              <span class="dashboard-icon">🌱</span>
+              <div class="dashboard-value">${co2Reduced} kg</div>
+              <div class="dashboard-label">CO₂ Prevented</div>
+            </div>
+          </div>
+
+          <div class="badges-section">
+            <h3 style="margin: 0; color: #444;">🏆 Achievements Unlocked</h3>
+            <div class="badges-container">
+              ${badges.map(b => `
+                <div class="badge ${b.condition ? 'earned' : ''}" style="opacity: ${b.condition ? 1 : 0.5}">
+                  ${b.icon} ${b.name}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          ${aiRecommendations}
+
+
+          <h2 style="margin-top: 40px;">📅 Your 2-Day Meal Plan</h2>
+        `;
+
+      // Day 1
+      html += renderDayPlan(mealPlan.day1, 'Day 1', mealPlan);
+      // Day 2
+      html += renderDayPlan(mealPlan.day2, 'Day 2', mealPlan);
+
+      // Shopping List
+      if (shoppingList.length > 0) {
+        html += `
+            <div class="shopping-list">
+              <h3>🛒 Shopping List</h3>
+              <div class="shopping-items">
+                ${shoppingList.map(item => `
+                  <div class="shopping-item" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>${item.name}</span>
+                    <a href="https://www.zepto.com/" target="_blank" style="
+                      text-decoration: none; 
+                      font-size: 0.8em; 
+                      background: #5a2d82; 
+                      color: white; 
+                      padding: 4px 8px; 
+                      border-radius: 4px;
+                    ">Buy on Zepto ⚡</a>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+      }
+
+      // Append NGO Section Container
+      html += `
+        <div id="integratedNgoSection" style="margin-top: 50px; border-top: 2px solid #eee; padding-top: 30px;">
+          <h2 style="text-align: center; margin-bottom: 20px; color: #333;">🤝 Donate Your Surplus</h2>
+          <p style="text-align: center; color: #666; margin-bottom: 20px;">
+            Have ingredients left over? Connect with these nearby organizations.
+          </p>
+          <div id="ngoGridResult" style="
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 20px;
+          ">
+            <div style="text-align: center; color: #666; padding: 20px;">Loading NGOs...</div>
+          </div>
+        </div>
+      `;
+
+      resultsDiv.innerHTML = html;
+
+      // Trigger NGO load for the integrated section
+      loadNgosForResults();
+    }
+
+    async function loadNgosForResults() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/ngos`);
+        const data = await response.json();
+        if (data.success) {
+          const ngos = data.ngos.sort((a, b) => a.distance - b.distance).slice(0, 3); // Show top 3 nearest
+          const grid = document.getElementById('ngoGridResult');
+
+          grid.innerHTML = ngos.map(ngo => `
+            <div class="ngo-card" style="
+              border: 1px solid #eee;
+              border-radius: 8px;
+              padding: 15px;
+              background: #fff;
+              box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            ">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                <h3 style="margin: 0; font-size: 1em; color: #2c3e50;">${ngo.name}</h3>
+                <span style="background: #e3f2fd; color: #1976d2; padding: 2px 6px; border-radius: 4px; font-size: 0.75em; font-weight: 600;">${ngo.distance} km</span>
+              </div>
+              <div style="font-size: 0.85em; color: #555; line-height: 1.4;">
+                 <div>Best Time: <span style="color: #2e7d32; font-weight: 600;">${ngo.bestDonationTime}</span></div>
+                 <div><a href="tel:${ngo.contact}" style="color: #667eea; text-decoration: none;">📞 ${ngo.contact}</a></div>
+              </div>
+            </div>
+          `).join('');
+
+          // Add "View All" button
+          const btnDiv = document.createElement('div');
+          btnDiv.style.gridColumn = "1 / -1";
+          btnDiv.style.textAlign = "center";
+          btnDiv.style.marginTop = "10px";
+          btnDiv.innerHTML = `<button onclick="showNgoDashboard()" style="
+            background: #f8f9fa; border: 1px solid #ddd; padding: 8px 16px; border-radius: 20px; cursor: pointer; color: #555;
+          ">View Full NGO Directory →</button>`;
+          grid.parentNode.appendChild(btnDiv);
+        }
+      } catch (error) {
+        console.error('Error loading integrated NGOs:', error);
+      }
+    }
+
+    function generateAIRecommendations(mealPlan, impact) {
+      const tips = [
+        `AI Optimization: Prioritized ${impact.totalExpiringItemsSaved} expiring ingredients to maximize waste reduction`,
+        `Strategic Planning: Selected recipes that use your pantry items, requiring only ${impact.itemsToShop} additional purchases`,
+        `Efficiency Score: ${impact.wasteReductionEfficiency} of your meal plan focuses on using items near expiration`,
+        'Meal Timing: Breakfast options are quick-prep (under 15 min) for busy mornings',
+        'Nutrition Balance: AI ensured variety across proteins, vegetables, and grains'
+      ];
+
+      return `
+          <div class="ai-recommendations">
+            <h3>AI Planning Summary</h3>
+            <ul class="ai-tips">
+              ${tips.map(tip => `<li>${tip}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+    }
+
+    function renderDayPlan(dayPlan, dayLabel, fullMealPlan) {
+      const dayTotalCalories = dayPlan.meals.reduce((total, meal) =>
+        total + (meal.calories?.totalCalories || 0), 0
+      );
+
+      return `
+          <div class="day-plan">
+            <div class="day-header">
+              ${dayLabel} - ${dayPlan.date}
+              ${dayTotalCalories > 0 ? `<span style="float: right; font-size: 0.9em; opacity: 0.9;">🔥 ${dayTotalCalories} cal total</span>` : ''}
+            </div>
+            ${dayPlan.meals.map(meal => `
+              <div class="meal-card">
+                <div class="meal-header">
+                  <span class="meal-name">${meal.name}</span>
+                  <span class="meal-type">${meal.type}</span>
+                </div>
+                <div class="meal-details">
+                  <span>⏱️ ${meal.prepTime} min</span>
+                  <span>📊 ${meal.difficulty}</span>
+                  <span class="expiring-saved">💚 ${meal.expiringItemsSaved} expiring saved</span>
+                  ${meal.calories ? `<span class="calories-badge">🔥 ${meal.calories.perServing} cal/serving</span>` : ''}
+                </div>
+                ${meal.nutrition ? `
+                  <div class="nutrition-breakdown">
+                    <div class="nutrition-item">
+                      <div class="value">${meal.nutrition.protein}g</div>
+                      <div class="label">Protein</div>
+                    </div>
+                    <div class="nutrition-item">
+                      <div class="value">${meal.nutrition.carbs}g</div>
+                      <div class="label">Carbs</div>
+                    </div>
+                    <div class="nutrition-item">
+                      <div class="value">${meal.nutrition.fat}g</div>
+                      <div class="label">Fat</div>
+                    </div>
+                    <div class="nutrition-item">
+                      <div class="value">${meal.nutrition.fiber}g</div>
+                      <div class="label">Fiber</div>
+                    </div>
+                  </div>
+                ` : ''}
+                <div class="ai-insight">
+                  ${generateMealInsight(meal, dayLabel)}
+                </div>
+                <div class="ingredients-list">
+                  <ul>
+                    ${meal.ingredients.map(ing => `<li>${ing.name} (${ing.quantity || ing.amount || 1} ${ing.unit})</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+    }
+
+    function generateMealInsight(meal, dayLabel) {
+      // Use AI-generated insight if available
+      if (meal.aiInsight) {
+        return meal.aiInsight;
+      }
+
+      // Fallback to default insights
+      const insights = {
+        'Pasta Primavera': `Perfect for using fresh vegetables before they spoil. The simple olive oil base highlights the seasonal produce.`,
+        'Vegetable Curry': `Ideal for ripe tomatoes. Pairs well with pantry staples like rice or pasta.`,
+        'Tomato Basil Soup': `Economical recipe that transforms simple ingredients into a satisfying breakfast.`,
+        'Chickpea Salad': `Protein-rich and uses pantry items (canned chickpeas) with fresh produce.`,
+        'Stir-fry': `Quick cooking preserves vegetable nutrients and color. Uses whatever vegetables need to be used first.`,
+        'Shakshuka': `Economical recipe that transforms simple ingredients into a satisfying breakfast.`,
+        'Vegetable Risotto': `Creamy comfort food that uses pantry rice with fresh or frozen vegetables.`,
+        'Black Bean Tacos': `Budget-friendly and flexible - works with various vegetables and toppings.`,
+        'Mushroom Risotto': `Umami-rich and warming. Works with fresh or dried mushrooms from your pantry.`,
+        'Fried Rice': `Perfect for using leftover rice and various vegetables. Highly customizable.`
+      };
+
+      return insights[meal.name] || `AI selected this recipe based on your expiring ingredients and pantry availability. It requires minimal additional purchases while maximizing waste reduction.`;
+    }
+
+    // ==================== VISION FEATURE ====================
+    let selectedImageFile = null;
+    let cameraStream = null;
+    let capturedCanvas = null;
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' }
+        });
+        cameraStream = stream;
+        const video = document.getElementById('cameraFeed');
+        video.srcObject = stream;
+        document.getElementById('cameraPreview').style.display = 'block';
+        showVisionStatus('📷 Camera opened. Position your food and click Capture.');
+      } catch (error) {
+        showVisionStatus('❌ Could not access camera. ' + error.message, 'error');
+      }
+    }
+
+    function captureImage() {
+      const video = document.getElementById('cameraFeed');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+
+      capturedCanvas = canvas;
+      canvas.toBlob(blob => {
+        selectedImageFile = blob;
+        showImagePreview(canvas.toDataURL());
+      });
+
+      closeCamera();
+    }
+
+    function closeCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      document.getElementById('cameraPreview').style.display = 'none';
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      selectedImageFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        showImagePreview(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showImagePreview(dataUrl) {
+      document.getElementById('previewImage').src = dataUrl;
+      document.getElementById('imagePreview').style.display = 'block';
+      document.getElementById('cameraPreview').style.display = 'none';
+      showVisionStatus('✅ Image ready. Click Analyze to detect food items.');
+    }
+
+    async function analyzeImage() {
+      if (!selectedImageFile) {
+        showVisionStatus('❌ No image selected', 'error');
+        return;
+      }
+
+      showVisionStatus('🔍 Analyzing image with AI Vision... Please wait.', 'loading');
+
+      try {
+        const formData = new FormData();
+        formData.append('image', selectedImageFile);
+
+        const response = await fetch(`${API_BASE_URL}/api/vision/scan`, {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.details || result.error || 'Vision analysis failed');
+        }
+
+        displayVisionResults(result.items);
+        showVisionStatus(`✅ Detected ${result.items_detected} food items!`, 'success');
+
+      } catch (error) {
+        console.error('Vision Error:', error);
+        showVisionStatus('❌ ' + (error.message || 'Vision analysis failed'), 'error');
+      }
+    }
+
+    function displayVisionResults(items) {
+      const resultsList = document.getElementById('detectedItemsList');
+      resultsList.innerHTML = items.map(item => `
+          <div style="
+            background: #f0f4ff;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #c5d9f1;
+            text-align: center;
+          ">
+            <strong style="color: #333;">${item.item_name}</strong>
+            <div style="font-size: 0.85em; color: #666; margin-top: 4px;">
+              ${item.category}
+            </div>
+            <div style="font-size: 0.8em; color: #2196f3; margin-top: 4px; font-weight: 600;">
+              Fresh: ~${item.estimated_freshness_days} days
+            </div>
+          </div>
+        `).join('');
+
+      document.getElementById('visionResults').style.display = 'block';
+      window.detectedVisionItems = items;
+    }
+
+    function addDetectedToExpiring() {
+      if (!window.detectedVisionItems || window.detectedVisionItems.length === 0) {
+        return;
+      }
+
+      let addedCount = 0;
+      window.detectedVisionItems.forEach(item => {
+        const exists = priorityIngredients.find(i =>
+          i.name.toLowerCase() === item.item_name.toLowerCase()
+        );
+
+        if (!exists) {
+          priorityIngredients.push({
+            name: item.item_name,
+            quantity: 1,
+            unit: 'pcs'
+          });
+          addedCount++;
+        }
+      });
+
+      updatePriorityList();
+      showVisionStatus(`✅ Added ${addedCount} items to Expiring Ingredients!`, 'success');
+      resetVision();
+
+      // Scroll to priority section
+      document.getElementById('priorityInput').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetVision() {
+      selectedImageFile = null;
+      capturedCanvas = null;
+      document.getElementById('imageInput').value = '';
+      document.getElementById('imagePreview').style.display = 'none';
+      document.getElementById('visionResults').style.display = 'none';
+      document.getElementById('visionStatus').style.display = 'none';
+      document.getElementById('detectedItemsList').innerHTML = '';
+      window.detectedVisionItems = null;
+    }
+
+    function showVisionStatus(message, type = 'info') {
+      const statusEl = document.getElementById('visionStatus');
+      statusEl.textContent = message;
+      statusEl.style.display = 'block';
+
+      if (type === 'error') {
+        statusEl.style.background = '#ffebee';
+        statusEl.style.borderLeftColor = '#f44336';
+        statusEl.style.color = '#c62828';
+      } else if (type === 'success') {
+        statusEl.style.background = '#e8f5e9';
+        statusEl.style.borderLeftColor = '#4caf50';
+        statusEl.style.color = '#2e7d32';
+      } else if (type === 'loading') {
+        statusEl.style.background = '#e3f2fd';
+        statusEl.style.borderLeftColor = '#2196f3';
+        statusEl.style.color = '#1565c0';
+      } else {
+        statusEl.style.background = '#e3f2fd';
+        statusEl.style.borderLeftColor = '#2196f3';
+        statusEl.style.color = '#1565c0';
+      }
+
+      if (type === 'success' || type === 'error') {
+        setTimeout(() => {
+          statusEl.style.display = 'none';
+        }, 4000);
+      }
+    }
+
+    // Allow Enter key to add ingredients
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('priorityInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addPriorityIngredient();
+      });
+      document.getElementById('priorityQty').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addPriorityIngredient();
+      });
+      document.getElementById('pantryInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addPantryIngredient();
+      });
+      document.getElementById('pantryQty').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addPantryIngredient();
+      });
+    });
+
+    // ===== RECIPE BROWSER FUNCTIONS =====
+    let allRecipes = [];
+
+    async function loadRecipes() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/recipes`);
+        const data = await response.json();
+        allRecipes = data.recipes;
+        displayRecipes(allRecipes);
+      } catch (error) {
+        console.error('Error loading recipes:', error);
+        showVisionStatus('❌ Could not load recipes', 'error');
+      }
+    }
+
+    function displayRecipes(recipesToShow) {
+      const grid = document.getElementById('recipesGrid');
+      grid.innerHTML = recipesToShow.map(recipe => `
+          <div class="recipe-card" onclick="openRecipeDetail(${recipe.id})" style="
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+          " onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.2)';" 
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.1)';">
+            
+            <img src="${recipe.image || 'https://via.placeholder.com/300x200'}" 
+                 style="width: 100%; height: 200px; object-fit: cover;">
+            
+            <div style="padding: 15px;">
+              <h3 style="margin: 0 0 10px 0; color: #333; font-size: 1.2em;">${recipe.name}</h3>
+              
+              <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <span style="
+                  background: #e3f2fd;
+                  color: #1976d2;
+                  padding: 4px 8px;
+                  border-radius: 4px;
+                  font-size: 0.85em;
+                  font-weight: 600;
+                ">${recipe.cuisine}</span>
+                <span style="
+                  background: ${recipe.difficulty === 'easy' ? '#e8f5e9' : recipe.difficulty === 'medium' ? '#fff3e0' : '#ffebee'};
+                  color: ${recipe.difficulty === 'easy' ? '#388e3c' : recipe.difficulty === 'medium' ? '#f57c00' : '#c62828'};
+                  padding: 4px 8px;
+                  border-radius: 4px;
+                  font-size: 0.85em;
+                  font-weight: 600;
+                ">${recipe.difficulty}</span>
+              </div>
+              
+              <div style="
+                display: flex;
+                justify-content: space-between;
+                padding: 10px 0;
+                border-bottom: 1px solid #eee;
+                color: #666;
+                font-size: 0.9em;
+              ">
+                <span>⏱️ ${recipe.prepTime + recipe.cookTime} min</span>
+                <span>🍽️ ${recipe.servings} servings</span>
+                <span>🔥 ${recipe.calories} cal</span>
+              </div>
+              
+              <div style="
+                margin-top: 10px;
+                color: #ff9800;
+                font-weight: 600;
+              ">
+                ⭐ ${recipe.rating} (${recipe.reviews} reviews)
+              </div>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    async function openRecipeDetail(recipeId) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/recipes/${recipeId}`);
+        const data = await response.json();
+        const recipe = data.recipe;
+
+        const modal = document.getElementById('recipeModal');
+        const content = document.getElementById('recipeModalContent');
+
+        content.innerHTML = `
+            <div style="position: relative;">
+              <img src="${recipe.image || 'https://via.placeholder.com/800x400'}" 
+                   style="width: 100%; height: 400px; object-fit: cover; border-radius: 12px; margin-bottom: 20px;">
+              
+              <h1 style="margin: 0 0 10px 0; color: #333;">${recipe.name}</h1>
+              
+              <div style="
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+                margin-bottom: 30px;
+                padding: 15px;
+                background: #f5f5f5;
+                border-radius: 8px;
+              ">
+                <div>
+                  <div style="color: #666; font-size: 0.9em;">Prep Time</div>
+                  <div style="color: #333; font-weight: 600; font-size: 1.2em;">⏱️ ${recipe.prepTime} min</div>
+                </div>
+                <div>
+                  <div style="color: #666; font-size: 0.9em;">Cook Time</div>
+                  <div style="color: #333; font-weight: 600; font-size: 1.2em;">🔥 ${recipe.cookTime} min</div>
+                </div>
+                <div>
+                  <div style="color: #666; font-size: 0.9em;">Servings</div>
+                  <div style="color: #333; font-weight: 600; font-size: 1.2em;">🍽️ ${recipe.servings}</div>
+                </div>
+                <div>
+                  <div style="color: #666; font-size: 0.9em;">Difficulty</div>
+                  <div style="color: #333; font-weight: 600; font-size: 1.2em;">${recipe.difficulty.toUpperCase()}</div>
+                </div>
+              </div>
+              
+              <div style="margin-bottom: 30px;">
+                <h2 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">📝 Ingredients</h2>
+                <ul style="list-style: none; padding: 15px 0;">
+                  ${recipe.ingredients.map(ing => `
+                    <li style="
+                      padding: 10px;
+                      background: #f9f9f9;
+                      margin: 8px 0;
+                      border-radius: 6px;
+                      border-left: 4px solid #667eea;
+                    ">
+                      ✓ ${ing.quantity} ${ing.unit} of <strong>${ing.name}</strong>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+              
+              <div style="margin-bottom: 30px;">
+                <h2 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">👨‍🍳 Instructions</h2>
+                <ol style="padding: 15px 20px;">
+                  ${recipe.instructions.map((inst, idx) => `
+                    <li style="
+                      padding: 10px;
+                      margin: 10px 0;
+                      background: #f9f9f9;
+                      border-radius: 6px;
+                    ">
+                      ${inst}
+                    </li>
+                  `).join('')}
+                </ol>
+              </div>
+              
+              ${recipe.tips ? `
+                <div style="margin-bottom: 30px;">
+                  <h2 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">💡 Tips</h2>
+                  <ul style="list-style: none; padding: 15px 0;">
+                    ${recipe.tips.map(tip => `
+                      <li style="
+                        padding: 10px;
+                        background: #fff8e1;
+                        margin: 8px 0;
+                        border-radius: 6px;
+                        border-left: 4px solid #fbc02d;
+                      ">
+                        ✨ ${tip}
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+              
+              ${recipe.nutritionPerServing ? `
+                <div>
+                  <h2 style="color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px;">🥗 Nutrition per Serving</h2>
+                  <div style="
+                    display: grid;
+                    grid-template-columns: repeat(4, 1fr);
+                    gap: 15px;
+                    padding: 15px;
+                  ">
+                    <div style="text-align: center; background: #e3f2fd; padding: 15px; border-radius: 8px;">
+                      <div style="font-weight: 600; color: #667eea; font-size: 1.5em;">${recipe.nutritionPerServing.protein}g</div>
+                      <div style="color: #666; font-size: 0.9em;">Protein</div>
+                    </div>
+                    <div style="text-align: center; background: #f3e5f5; padding: 15px; border-radius: 8px;">
+                      <div style="font-weight: 600; color: #7b1fa2; font-size: 1.5em;">${recipe.nutritionPerServing.carbs}g</div>
+                      <div style="color: #666; font-size: 0.9em;">Carbs</div>
+                    </div>
+                    <div style="text-align: center; background: #fce4ec; padding: 15px; border-radius: 8px;">
+                      <div style="font-weight: 600; color: #c2185b; font-size: 1.5em;">${recipe.nutritionPerServing.fat}g</div>
+                      <div style="color: #666; font-size: 0.9em;">Fat</div>
+                    </div>
+                    <div style="text-align: center; background: #e8f5e9; padding: 15px; border-radius: 8px;">
+                      <div style="font-weight: 600; color: #388e3c; font-size: 1.5em;">${recipe.nutritionPerServing.fiber}g</div>
+                      <div style="color: #666; font-size: 0.9em;">Fiber</div>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+
+        modal.style.display = 'block';
+      } catch (error) {
+        console.error('Error loading recipe:', error);
+      }
+    }
+
+    function closeRecipeModal() {
+      document.getElementById('recipeModal').style.display = 'none';
+    }
+
+    function filterRecipes() {
+      const cuisine = document.getElementById('cuisineFilter').value;
+      const difficulty = document.getElementById('difficultyFilter').value;
+      const maxTime = document.getElementById('timeFilter').value;
+
+      let filtered = allRecipes;
+
+      if (cuisine) {
+        filtered = filtered.filter(r => r.cuisine === cuisine);
+      }
+
+      if (difficulty) {
+        filtered = filtered.filter(r => r.difficulty === difficulty);
+      }
+
+      if (maxTime) {
+        filtered = filtered.filter(r => (r.prepTime + r.cookTime) <= parseInt(maxTime));
+      }
+
+      displayRecipes(filtered);
+    }
+
+    function showRecipesBrowser() {
+      document.querySelector('.recipes-section').style.display = 'block';
+      loadRecipes();
+      document.querySelector('.recipes-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ==================== NGO FEATURE ====================
+    let allNgos = [];
+
+    async function showNgoDashboard() {
+      // Hide other sections
+      document.querySelector('.input-panel').style.display = 'none';
+      document.querySelector('.results-section').style.display = 'none';
+      document.querySelector('.recipes-section').style.display = 'none';
+
+      // Show NGO section
+      const ngoSection = document.getElementById('ngoSection');
+      if (!ngoSection) {
+        createNgoSection();
+      } else {
+        ngoSection.style.display = 'block';
+      }
+
+      // Fetch data
+      await loadNgos();
+    }
+
+    function createNgoSection() {
+      const container = document.querySelector('.container');
+      const section = document.createElement('div');
+      section.id = 'ngoSection';
+      section.className = 'ngo-section';
+      section.style.background = 'white';
+      section.style.padding = '30px';
+      section.style.borderRadius = '12px';
+      section.style.marginBottom = '30px';
+
+      section.innerHTML = `
+        <h2 style="text-align: center; margin-bottom: 20px; color: #333;">🤝 Nearby Food Donation NGOs</h2>
+        
+        <div class="ngo-controls" style="
+          display: flex; 
+          gap: 15px; 
+          margin-bottom: 25px; 
+          flex-wrap: wrap; 
+          background: #f8f9fa; 
+          padding: 15px; 
+          border-radius: 8px;
+        ">
+          <div style="flex: 1; min-width: 200px;">
+            <label style="display: block; margin-bottom: 5px; color: #666; font-size: 0.9em;">Sort By</label>
+            <select id="ngoSort" onchange="filterAndRenderNgos()" style="
+              width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;
+            ">
+              <option value="distance">Distance (Nearest First)</option>
+              <option value="name">Name (A-Z)</option>
+            </select>
+          </div>
+          
+          <div style="flex: 1; min-width: 200px;">
+             <label style="display: block; margin-bottom: 5px; color: #666; font-size: 0.9em;">Filter Food Type</label>
+             <select id="ngoFilterType" onchange="filterAndRenderNgos()" style="
+              width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;
+            ">
+              <option value="all">All Types</option>
+              <option value="raw">Raw Ingredients</option>
+              <option value="cooked">Cooked Food</option>
+              <option value="packaged">Packaged Food</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="ngoGrid" style="
+          display: grid; 
+          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+          gap: 20px;
+        "></div>
+        
+        <button onclick="location.reload()" style="
+          margin-top: 30px;
+          padding: 10px 20px;
+          background: #667eea;
+          color: white;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+        ">← Back to Meal Planner</button>
+      `;
+
+      container.appendChild(section);
+    }
+
+    async function loadNgos() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/ngos`);
+        const data = await response.json();
+        if (data.success) {
+          allNgos = data.ngos;
+          filterAndRenderNgos();
+        }
+      } catch (error) {
+        console.error('Error loading NGOs:', error);
+        alert('Failed to load nearby NGOs');
+      }
+    }
+
+    function filterAndRenderNgos() {
+      const sortValue = document.getElementById('ngoSort').value;
+      const filterType = document.getElementById('ngoFilterType').value;
+
+      let filtered = [...allNgos];
+
+      // Filter
+      if (filterType !== 'all') {
+        filtered = filtered.filter(ngo => ngo.acceptedFoodType.includes(filterType));
+      }
+
+      // Sort
+      filtered.sort((a, b) => {
+        if (sortValue === 'distance') return a.distance - b.distance;
+        if (sortValue === 'name') return a.name.localeCompare(b.name);
+        return 0;
+      });
+
+      // Render
+      const grid = document.getElementById('ngoGrid');
+      grid.innerHTML = filtered.map(ngo => `
+        <div class="ngo-card" style="
+          border: 1px solid #eee;
+          border-radius: 8px;
+          padding: 20px;
+          background: #fff;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+          transition: transform 0.2s;
+        " onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 1.1em; color: #2c3e50;">${ngo.name}</h3>
+            <span style="
+              background: #e3f2fd; color: #1976d2; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600;
+            ">${ngo.distance} km</span>
+          </div>
+          
+          <div style="margin-bottom: 15px; font-size: 0.9em; color: #555;">
+             <div style="margin-bottom: 5px;">📍 Distance: <strong>${ngo.distance} km</strong></div>
+             <div style="margin-bottom: 5px;">📞 Contact: <a href="tel:${ngo.contact}" style="color: #667eea;">${ngo.contact}</a></div>
+             <div style="margin-bottom: 5px;">🕒 Hours: ${ngo.operatingHours}</div>
+             <div style="margin-bottom: 5px; color: #2e7d32;"><strong>🕒 Best Time: ${ngo.bestDonationTime}</strong></div>
+          </div>
+          
+          <div style="border-top: 1px solid #eee; padding-top: 10px;">
+            <div style="font-size: 0.85em; color: #888; margin-bottom: 5px;">Accepted Food:</div>
+            <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+              ${ngo.acceptedFoodType.map(type => `
+                <span style="
+                  font-size: 0.8em; 
+                  padding: 2px 6px; 
+                  border-radius: 4px; 
+                  background: #f5f5f5; 
+                  color: #666; 
+                  border: 1px solid #ddd;
+                  text-transform: capitalize;
+                ">${type}</span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('click', function (event) {
+      const modal = document.getElementById('recipeModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+
+</html>
